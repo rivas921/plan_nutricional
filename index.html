@@ -1,0 +1,1047 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Plan Nutricional & Ejercicio — Versión Completa</title>
+
+<!-- Tipografías -->
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&family=Montserrat:wght@600;800&display=swap" rel="stylesheet">
+<!-- Chart.js -->
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+<style>
+  :root{
+    --mint:#00bfa6;
+    --mint-2:#64d4c7;
+    --blue:#0b3d91;
+    --bg:#f5fbfa;
+    --card:#ffffff;
+    --text:#1f2a37;
+    --muted:#6b7280;
+    --ok:#22c55e;
+    --bad:#ef4444;
+    --amber:#f59e0b;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;padding:0;background:var(--bg);color:var(--text);font-family:Inter,system-ui,Segoe UI,Roboto,Helvetica,Arial,sans-serif}
+  header{
+    background:linear-gradient(135deg,var(--mint),var(--mint-2));
+    color:#fff;padding:28px 16px 24px;border-bottom-left-radius:20px;border-bottom-right-radius:20px;
+    box-shadow:0 10px 30px rgba(0,0,0,.08)
+  }
+  h1{font-family:Montserrat,Inter,sans-serif;margin:0 0 6px;font-size:26px;letter-spacing:.3px}
+  h2{font-family:Montserrat,Inter,sans-serif;margin:0 0 6px;font-size:22px;letter-spacing:.2px}
+  .sub{opacity:.95;margin:0}
+  .shell{max-width:1200px;margin:0 auto;padding:18px 16px 28px}
+  .bar{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-top:14px}
+  .select, .btn{border:0;border-radius:12px;padding:10px 14px;font-weight:600}
+  .select{background:#fff;color:#111;box-shadow:0 2px 10px rgba(0,0,0,.06)}
+  .btn{
+    background:var(--blue);color:#fff;cursor:pointer;box-shadow:0 4px 14px rgba(11,61,145,.25);
+    transition:transform .06s ease
+  }
+  .btn:active{transform:translateY(1px)}
+  .btn.secondary{background:#0ea5e9}
+  .btn.ghost{background:#f0f5ff;color:#0b3d91;box-shadow:none;border:1px dashed #bcd}
+  .btn.warning{background:var(--amber)}
+  nav.tabs{display:flex;gap:10px;flex-wrap:wrap;margin-top:16px}
+  nav.tabs .tab{background:#fff;color:#0b3d91;border:2px solid var(--mint);border-radius:999px;padding:8px 14px;font-weight:700;cursor:pointer}
+  nav.tabs .tab.active{background:var(--mint);color:#003f36;border-color:transparent}
+  .grid{display:grid;gap:16px}
+  .grid.cols-2{grid-template-columns:repeat(2,1fr)}
+  .grid.cols-3{grid-template-columns:repeat(3,1fr)}
+  @media (max-width:1100px){.grid.cols-2,.grid.cols-3{grid-template-columns:1fr}}
+  .card{
+    background:var(--card);border-radius:16px;padding:16px 16px 14px;
+    box-shadow:0 6px 18px rgba(0,0,0,.06);position:relative;overflow:hidden
+  }
+  .card h3{margin:0 0 8px;font-size:18px;font-weight:800;font-family:Montserrat,Inter}
+  .row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+  .chip{display:inline-flex;align-items:center;gap:6px;background:#e8fbf7;color:#055e52;border-radius:999px;padding:6px 10px;font-weight:700;font-size:12px}
+  .muted{color:var(--muted);font-size:13px}
+  .meal-title{font-weight:800;letter-spacing:.2px;margin-bottom:6px}
+  .items{margin:6px 0 10px;padding-left:18px}
+  .items li{margin:3px 0}
+  .divider{height:1px;background:#eef2f7;margin:12px 0}
+  .kpi{display:flex;gap:12px;flex-wrap:wrap}
+  .kpi .pill{background:#f5fbfa;border:1px solid #cde;border-radius:12px;padding:8px 12px}
+  .right{margin-left:auto}
+  .ok{color:var(--ok)} .bad{color:var(--bad)}
+  .tip{background:linear-gradient(135deg,#e6fff9,#f9fffd);border:1px solid #cde;border-radius:14px;padding:12px 14px}
+  .calendar{width:100%;border-collapse:separate;border-spacing:0 10px}
+  .calendar th{font-size:12px;text-transform:uppercase;letter-spacing:.8px;color:#0b3d91}
+  .calendar td, .calendar th{padding:8px 10px}
+  .rowcard{background:#fff;border-radius:12px;box-shadow:0 4px 12px rgba(0,0,0,.05)}
+  .calendar .mealcol{font-weight:700;color:#0b3d91}
+  .check{accent-color:var(--mint);transform:scale(1.15)}
+  textarea{width:100%;min-height:140px;border-radius:14px;border:1px solid #cfe;outline:none;padding:10px 12px;font:inherit;background:#fff}
+  input, select{border-radius:10px;border:1px solid #cfe;padding:8px 10px;font:inherit;background:#fff}
+  .footer-note{font-size:12px;color:#6b7280;margin-top:6px}
+  .watermark{position:absolute;inset:auto 0 6px 0;text-align:center;font-size:11px;color:#7aa;opacity:.8}
+  .badge{display:inline-block;background:#eef6ff;border:1px solid #cfe;border-radius:999px;padding:4px 10px;font-size:12px;font-weight:700;color:#0b3d91}
+  .callout{background:#fff7ed;border-left:4px solid var(--amber);padding:10px;border-radius:10px}
+</style>
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#00bfa6">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<link rel="apple-touch-icon" href="icons/icon-192.png">
+</head>
+<body>
+  <header>
+    <div class="shell">
+      <h1>Plan Nutricional &amp; Ejercicio — Completo</h1>
+      <p class="sub">Dashboard saludable para <b>Daniel</b> (turno noche) y <b>Ainhoa</b>. Datos guardados en tu navegador.</p>
+      <div class="bar">
+        <label>Persona:&nbsp;
+          <select id="personSelect" class="select">
+            <option value="Daniel">Daniel</option>
+            <option value="Ainhoa">Ainhoa</option>
+          </select>
+        </label>
+        <label>Fecha:&nbsp;<input type="date" id="datePick" class="select"></label>
+        <button class="btn" id="btnToday">Hoy</button>
+        <button class="btn ghost" id="btnThisWeek">Ir a esta semana</button>
+        <div class="right kpi">
+          <span class="pill">Adherencia semana: <b id="adherencePill">0%</b></span>
+          <span class="pill">Kcal semana: <b id="kcalPill">0</b></span>
+          <span class="pill">Peso último: <b id="lastWeightPill">—</b></span>
+        </div>
+      </div>
+      <nav class="tabs" id="tabs">
+        <button class="tab active" data-tab="menu">🍽️ Menú</button>
+        <button class="tab" data-tab="calendar">🗓️ Calendario</button>
+        <button class="tab" data-tab="exercise">🏃 Ejercicio</button>
+        <button class="tab" data-tab="diary">📝 Diario</button>
+        <button class="tab" data-tab="weight">⚖️ Peso</button>
+        <button class="tab" data-tab="motivation">✨ Motivación</button>
+      </nav>
+    </div>
+  </header>
+
+  <main class="shell">
+    <!-- ====== MENÚ ====== -->
+    <section id="tab-menu">
+      <div class="grid cols-2">
+        <div class="card">
+          <div class="row" style="justify-content:space-between;align-items:center">
+            <h3>Plan diario — Recetas y porciones</h3>
+            <span class="badge" id="menuModeBadge">Modo: Plan semanal</span>
+          </div>
+          <p class="muted">Las cantidades se ajustan automáticamente a <b id="who1">Daniel</b> (Ainhoa ~80%). Alergias de Ainhoa: <b>kiwi</b>, <b>nueces</b>, <b>melón (parcial)</b> — gestionadas automáticamente.</p>
+          <div class="row" style="gap:8px;margin:8px 0">
+            <button class="btn secondary" id="applyWeeklyPlan">Aplicar plan semanal</button>
+            <button class="btn ghost" id="togglePlanMode">Cambiar a modo aleatorio</button>
+          </div>
+          <div id="menuCards" class="grid cols-2"></div>
+          <div class="divider"></div>
+          <div class="row">
+            <button class="btn secondary" id="randomizeAll">Cambiar todo aleatoriamente</button>
+            <span class="muted">Tip: pulsa “Cambiar” en cada comida para rotar opciones.</span>
+          </div>
+          <div id="allergyBox" class="callout" style="display:none;margin-top:10px"></div>
+          <div class="watermark">#AzulMenta • Montserrat + Inter • LocalStorage</div>
+        </div>
+
+        <div class="card">
+          <h3>Consejos rápidos</h3>
+          <ul class="items">
+            <li>Plato equilibrado: ½ verduras/fruta, ¼ proteína magra, ¼ carbo complejo + AOVE.</li>
+            <li>Agua 2–2.5 L/día. Café OK, evita cerca de dormir (Daniel).</li>
+            <li>Snacks “rescate” en el turno: yogur natural, frutos secos (evitar <b>nueces</b> en Ainhoa), wrap pavo.</li>
+            <li>Descanso activo: paseo en familia (día libre).</li>
+            <li>Regla del 80% saciedad: come hasta estar cómodo, no lleno.</li>
+          </ul>
+          <div class="tip" id="liveTip">Hoy: “Cada check es un ladrillo en tu nueva rutina.”</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ====== CALENDARIO ====== -->
+    <section id="tab-calendar" style="display:none">
+      <div class="card">
+        <h3>Semana actual — Cumplimiento por comida</h3>
+        <div class="row" style="gap:8px;margin-bottom:10px">
+          <button class="btn" id="prevWeek">⟵ Semana -1</button>
+          <button class="btn" id="nextWeek">Semana +1 ⟶</button>
+          <span class="muted">Marca cada comida realizada. Calculamos la adherencia automáticamente.</span>
+        </div>
+        <div id="calendarWrap"></div>
+        <div class="divider"></div>
+        <canvas id="adherenceChart" height="160"></canvas>
+      </div>
+    </section>
+
+    <!-- ====== EJERCICIO ====== -->
+    <section id="tab-exercise" style="display:none">
+      <div class="grid cols-2">
+        <div class="card">
+          <h3>Planificador 6 semanas (andar + fuerza en casa)</h3>
+          <div class="row" style="gap:10px;margin-bottom:8px">
+            <label>Inicio del plan: <input type="date" id="planStartDate"></label>
+            <button class="btn secondary" id="savePlanStart">Guardar inicio</button>
+            <button class="btn ghost" id="todayRoutine">Mostrar rutina de hoy</button>
+          </div>
+          <div id="routineBox" class="tip">Pulsa “Mostrar rutina de hoy”.</div>
+          <div class="row" style="margin-top:8px">
+            <button class="btn" id="markRoutineDone">Marcar rutina como completada</button>
+            <button class="btn ghost" id="unmarkRoutineDone">Desmarcar</button>
+          </div>
+          <p class="footer-note">Fases: Semanas 1–2 (adaptación), 3–4 (progreso), 5–6 (intensidad).</p>
+        </div>
+        <div class="card">
+          <h3>Registrar ejercicio (libre)</h3>
+          <div class="grid">
+            <label>Fecha
+              <input type="date" id="exDate">
+            </label>
+            <label>Tipo
+              <select id="exType">
+                <option value="caminar">Caminar</option>
+                <option value="correr">Correr</option>
+                <option value="fuerza">Tabla de ejercicios (casa)</option>
+                <option value="padel">Pádel</option>
+              </select>
+            </label>
+            <label>Minutos
+              <input type="number" id="exMins" placeholder="30">
+            </label>
+            <label>Kcal (de tu reloj)
+              <input type="number" id="exKcal" placeholder="220">
+            </label>
+          </div>
+          <div class="row" style="margin-top:10px">
+            <button class="btn" id="addEx">Añadir</button>
+            <button class="btn ghost" id="clrEx">Borrar todo (semana)</button>
+          </div>
+          <p class="footer-note">Registra lo que marque tu reloj para llevar el control real.</p>
+        </div>
+      </div>
+      <div class="grid cols-2" style="margin-top:16px">
+        <div class="card">
+          <h3>Evolución de kcal — Semana</h3>
+          <canvas id="kcalChart" height="170"></canvas>
+        </div>
+        <div class="card">
+          <h3>Progreso de rutinas</h3>
+          <canvas id="routineChart" height="170"></canvas>
+        </div>
+      </div>
+    </section>
+
+    <!-- ====== DIARIO ====== -->
+    <section id="tab-diary" style="display:none">
+      <div class="grid cols-2">
+        <div class="card">
+          <h3>Diario de sensaciones</h3>
+          <p class="muted">Escribe breve: comida, ánimo, cansancio, sueño. Uno por día.</p>
+          <textarea id="diaryText" placeholder="Ej: Turno duro pero bien. Snack de yogur a las 00:30 me salvó. Anduve 40’ sin problemas."></textarea>
+          <div class="row" style="margin-top:8px">
+            <button class="btn" id="saveDiary">Guardar</button>
+            <button class="btn ghost" id="clearDiary">Vaciar</button>
+          </div>
+        </div>
+        <div class="card">
+          <h3>Exportar semana a Word</h3>
+          <p class="muted">Genera un .doc con los textos diarios de esta semana (persona seleccionada).</p>
+          <div class="row">
+            <button class="btn" id="exportWeekDoc">Exportar .doc</button>
+          </div>
+          <div id="diaryPreview" class="tip" style="margin-top:12px">Vista previa semanal aparecerá aquí.</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ====== PESO ====== -->
+    <section id="tab-weight" style="display:none">
+      <div class="grid cols-2">
+        <div class="card">
+          <h3>Registrar peso</h3>
+          <div class="grid">
+            <label>Fecha <input type="date" id="wDate"></label>
+            <label>Peso (kg) <input type="number" step="0.1" id="wKg" placeholder="Ej: 96.0"></label>
+          </div>
+          <div class="row" style="margin-top:8px">
+            <button class="btn" id="addWeight">Añadir</button>
+            <button class="btn ghost" id="clrWeight">Borrar todos</button>
+          </div>
+          <p class="footer-note">Recomendado: mismo día de la semana, en ayunas y después de ir al baño.</p>
+        </div>
+        <div class="card">
+          <h3>Evolución del peso</h3>
+          <canvas id="weightChart" height="170"></canvas>
+        </div>
+      </div>
+    </section>
+
+    <!-- ====== MOTIVACIÓN ====== -->
+    <section id="tab-motivation" style="display:none">
+      <div class="card">
+        <h3>Dosis motivacional</h3>
+        <p class="muted">Aparece al completar el día o puedes pedir una ahora:</p>
+        <div class="row"><button class="btn" id="btnMot">Dame una frase 🔥</button></div>
+        <div id="motBox" class="tip" style="margin-top:12px">“Quien mueve montañas empieza por llevar pequeñas piedras.”</div>
+      </div>
+    </section>
+  </main>
+
+<script>
+/* =====================================================
+   UTILIDADES, CONSTANTES Y ESTADO
+===================================================== */
+const MEALS = ["desayuno","snack","comida","merienda","cena"];
+const SCALE = { Daniel:1.0, Ainhoa:0.8 };
+const ALLERGENS_AINHOA = ["kiwi","nueces","melón","melon"]; // melón parcial
+const KEY="nutriApp_full_v1";
+
+/* Frases motivacionales (30+) */
+const TIPS = [
+  "El progreso no es rápido, pero cada paso cuenta.",
+  "Tu constancia hoy será el ejemplo de tu hijo mañana.",
+  "No se trata de ser perfecto, sino de ser constante.",
+  "Una comida no perfecta no arruina la semana. Sigue.",
+  "Hidratación y sueño: la pareja que más kilos baja.",
+  "Cada paseo suma. Cero excusas, solo pasos.",
+  "Hoy compites contigo de ayer. Vas ganando.",
+  "Si dudas, elige lo que te acerque a tu objetivo.",
+  "La disciplina es hacer lo que hay que hacer incluso sin ganas.",
+  "Una semana excelente empieza con una decisión excelente.",
+  "Los grandes cambios son la suma de pequeños hábitos.",
+  "Tu futuro yo te está aplaudiendo.",
+  "No subestimes el poder de 30 minutos.",
+  "Entrena por salud, come por energía, descansa por progreso.",
+  "Si te caes, te levantas con una manzana en la mano.",
+  "Hoy también cuenta. Hazlo simple. Hazlo ya.",
+  "Constancia > Intensidad puntual.",
+  "Tus pasos son tu inversión de futuro.",
+  "Cada check marca la diferencia.",
+  "Tu mejor versión también duerme la siesta.",
+  "El hambre del turno se gestiona con estrategia, no con prisa.",
+  "Respira, bebe agua, avanza.",
+  "Menos perfección, más acción.",
+  "Tu hijo aprende de lo que te ve hacer.",
+  "El movimiento es medicina.",
+  "La paciencia también quema calorías (más o menos 😜).",
+  "Empieza lento, termina fuerte.",
+  "Hoy te acercas un poco más.",
+  "La motivación te trae; el hábito te mantiene.",
+  "No necesitas suerte, solo rutina.",
+  "Las excusas no queman calorías.",
+  "El Daniel de mañana te da las gracias.",
+  "Cuando dudes, camina 10 minutos.",
+  "Una semana constante supera a un día perfecto."
+];
+
+/* Recetas — porciones base Daniel; Ainhoa escala 0.8 (ajustado). */
+const RECIPES = {
+  desayuno: [
+    { name: "Huevos revueltos + pan integral + fruta",
+      items: [{food:"Huevo", qty:2, unit:"u"}, {food:"Pan integral", qty:60, unit:"g"}, {food:"Fruta (manzana/pera)", qty:1, unit:"u"}],
+      tips:"Añade tomate triturado al pan y AOVE."},
+    { name: "Avena cocida con yogur y plátano",
+      items: [{food:"Copos de avena", qty:60, unit:"g"}, {food:"Yogur natural", qty:150, unit:"g"}, {food:"Plátano", qty:1, unit:"u"}],
+      tips:"Canela al gusto; microondas 2–3’."},
+    { name: "Tostadas de aguacate y pavo",
+      items: [{food:"Pan integral", qty:70, unit:"g"}, {food:"Aguacate", qty:60, unit:"g"}, {food:"Pavo loncheado", qty:60, unit:"g"}],
+      tips:"Añade limón y pimienta."},
+    { name: "Tortilla + tomate + pan",
+      items: [{food:"Huevo", qty:2, unit:"u"}, {food:"Tomate", qty:120, unit:"g"}, {food:"Pan integral", qty:50, unit:"g"}],
+      tips:"Cuaja al punto y acompaña con ensalada."},
+    { name: "Yogur griego + avena + frutos rojos + miel",
+      items: [{food:"Yogur griego natural", qty:170, unit:"g"}, {food:"Avena", qty:50, unit:"g"}, {food:"Frutos rojos", qty:120, unit:"g"}, {food:"Miel", qty:5, unit:"g"}]},
+    { name: "Porridge leche + manzana",
+      items: [{food:"Leche", qty:250, unit:"ml"}, {food:"Avena", qty:60, unit:"g"}, {food:"Manzana", qty:1, unit:"u"}]},
+    { name: "Tostadas con atún y tomate + fruta",
+      items: [{food:"Pan integral", qty:80, unit:"g"}, {food:"Atún al natural esc.", qty:80, unit:"g"}, {food:"Tomate", qty:100, unit:"g"}, {food:"Fruta", qty:1, unit:"u"}]}
+  ],
+  snack: [
+    { name:"Yogur natural + frutos secos (sin nueces para Ainhoa)",
+      items:[{food:"Yogur natural", qty:150, unit:"g"}, {food:"Frutos secos mixtos", qty:25, unit:"g"}],
+      tips:"Ainhoa: usar almendras/avellanas/cacahuete; evitar nueces."},
+    { name:"Wrap integral de pavo",
+      items:[{food:"Tortita integral", qty:1, unit:"u"}, {food:"Pavo loncheado", qty:60, unit:"g"}, {food:"Lechuga/tomate", qty:80, unit:"g"}]},
+    { name:"Queso fresco + fruta",
+      items:[{food:"Queso fresco 0–5%", qty:120, unit:"g"}, {food:"Fruta (no kiwi p/ Ainhoa)", qty:1, unit:"u"}]},
+    { name:"Hummus + palitos de zanahoria",
+      items:[{food:"Hummus", qty:60, unit:"g"}, {food:"Zanahoria", qty:150, unit:"g"}]},
+    { name:"Batido cacao casero",
+      items:[{food:"Leche/bebida vegetal", qty:200, unit:"ml"}, {food:"Yogur natural", qty:125, unit:"g"}, {food:"Cacao puro", qty:5, unit:"g"}]},
+    { name:"Pan con tomate y AOVE",
+      items:[{food:"Pan integral", qty:40, unit:"g"}, {food:"Tomate", qty:80, unit:"g"}, {food:"AOVE", qty:10, unit:"g"}]},
+    { name:"Caballa + tortitas de maíz integrales",
+      items:[{food:"Caballa lata esc.", qty:100, unit:"g"}, {food:"Tortitas integrales", qty:2, unit:"u"}]}
+  ],
+  comida: [
+    { name:"Arroz integral + pollo al horno + ensalada",
+      items:[{food:"Arroz integral (crudo)", qty:80, unit:"g"}, {food:"Pecho de pollo", qty:150, unit:"g"}, {food:"Verdura/ensalada", qty:200, unit:"g"}]},
+    { name:"Lentejas estofadas con verduras",
+      items:[{food:"Lenteja seca", qty:80, unit:"g"}, {food:"Verduras variadas", qty:200, unit:"g"}, {food:"AOVE", qty:10, unit:"g"}]},
+    { name:"Pasta integral con atún y calabacín",
+      items:[{food:"Pasta integral (cruda)", qty:85, unit:"g"}, {food:"Atún al natural esc.", qty:120, unit:"g"}, {food:"Calabacín", qty:180, unit:"g"}]},
+    { name:"Garbanzos guisados + verduras + huevo duro",
+      items:[{food:"Garbanzos secos", qty:80, unit:"g"}, {food:"Verduras", qty:200, unit:"g"}, {food:"Huevo", qty:1, unit:"u"}]},
+    { name:"Quinoa templada + pavo + verduras",
+      items:[{food:"Quinoa (cruda)", qty:80, unit:"g"}, {food:"Pavo taquitos", qty:120, unit:"g"}, {food:"Verduras", qty:200, unit:"g"}]},
+    { name:"Patata asada + ternera magra + ensalada",
+      items:[{food:"Patata", qty:300, unit:"g"}, {food:"Ternera magra", qty:140, unit:"g"}, {food:"Ensalada", qty:180, unit:"g"}]},
+    { name:"Crema de verduras + tortilla + pan",
+      items:[{food:"Crema de verduras", qty:300, unit:"g"}, {food:"Huevo", qty:2, unit:"u"}, {food:"Pan integral", qty:40, unit:"g"}]}
+  ],
+  merienda: [
+    { name:"Tostada + crema de cacahuete 100%",
+      items:[{food:"Pan integral", qty:50, unit:"g"}, {food:"Crema cacahuete", qty:15, unit:"g"}]},
+    { name:"Batido lácteo + frutos rojos",
+      items:[{food:"Leche/bebida vegetal", qty:200, unit:"ml"}, {food:"Frutos rojos", qty:120, unit:"g"}, {food:"Avena", qty:30, unit:"g"}]},
+    { name:"Requesón + miel + almendras (Ainhoa sin nueces)",
+      items:[{food:"Requesón", qty:140, unit:"g"}, {food:"Miel (opcional)", qty:8, unit:"g"}, {food:"Almendras", qty:15, unit:"g"}]},
+    { name:"Yogur natural + granola casera",
+      items:[{food:"Yogur natural", qty:200, unit:"g"}, {food:"Granola casera", qty:30, unit:"g"}]},
+    { name:"Fruta + pavo loncheado",
+      items:[{food:"Fruta (evitar kiwi Ainhoa)", qty:1, unit:"u"}, {food:"Pavo loncheado", qty:60, unit:"g"}]},
+    { name:"Cuajada + plátano",
+      items:[{food:"Cuajada", qty:150, unit:"g"}, {food:"Plátano", qty:1, unit:"u"}]},
+    { name:"Tostada con aguacate y semillas",
+      items:[{food:"Pan integral", qty:50, unit:"g"}, {food:"Aguacate", qty:50, unit:"g"}, {food:"Semillas (sésamo/chía)", qty:10, unit:"g"}]}
+  ],
+  cena: [
+    { name:"Merluza plancha + puré calabacín + pan",
+      items:[{food:"Merluza", qty:160, unit:"g"}, {food:"Puré de calabacín", qty:250, unit:"g"}, {food:"Pan integral", qty:40, unit:"g"}],
+      baby:"Merluza desmenuzada + puré (sin sal) y pan blandito en tiras."},
+    { name:"Tortilla francesa + ensalada de garbanzo",
+      items:[{food:"Huevo", qty:2, unit:"u"}, {food:"Garbanzo cocido", qty:120, unit:"g"}, {food:"Verduras/ensalada", qty:160, unit:"g"}],
+      baby:"Tortilla en trocitos + garbanzo chafado + tomate pelado."},
+    { name:"Salmón al horno + espárragos + patata",
+      items:[{food:"Salmón", qty:160, unit:"g"}, {food:"Espárragos", qty:180, unit:"g"}, {food:"Patata", qty:200, unit:"g"}],
+      baby:"Salmón desmigado + patata/espárrago blando en piezas seguras."},
+    { name:"Pavo plancha + verduras salteadas + arroz",
+      items:[{food:"Pechuga de pavo", qty:150, unit:"g"}, {food:"Verduras", qty:250, unit:"g"}, {food:"Arroz (crudo)", qty:60, unit:"g"}],
+      baby:"Tiras de pavo blandas + arroz y verduras muy hechas."},
+    { name:"Fajitas de pollo caseras",
+      items:[{food:"Tortitas integrales", qty:2, unit:"u"}, {food:"Pollo", qty:140, unit:"g"}, {food:"Pimiento/cebolla", qty:160, unit:"g"}, {food:"Guacamole", qty:40, unit:"g"}],
+      baby:"Relleno picadito con tortita en tiras."},
+    { name:"Bacalao con tomate + patata cocida + ensalada",
+      items:[{food:"Bacalao", qty:180, unit:"g"}, {food:"Tomate casero", qty:150, unit:"g"}, {food:"Patata", qty:200, unit:"g"}],
+      baby:"Bacalao muy desmigado y sin espinas + patata."},
+    { name:"Albóndigas de ternera magra + calabacín al horno + pan",
+      items:[{food:"Albóndigas ternera magra", qty:180, unit:"g"}, {food:"Calabacín", qty:250, unit:"g"}, {food:"Pan integral", qty:40, unit:"g"}],
+      baby:"Albóndigas chafadas + calabacín blando."}
+  ]
+};
+
+/* Plan semanal “cerrado”: asigna un índice concreto de receta por día (0=lunes..6=domingo) */
+const WEEKLY_MENU = {
+  desayuno: [0,1,2,3,4,5,6],
+  snack:    [0,1,2,3,4,5,6],
+  comida:   [0,1,2,3,4,5,6],
+  merienda: [0,1,2,3,4,5,6],
+  cena:     [0,1,2,3,4,5,6]
+};
+
+/* Rutinas de ejercicio por fase (simplificadas y claras) */
+const ROUTINES = {
+  phase1: { // Semanas 1–2
+    walk: 30,
+    strength: [
+      "Sentadillas al aire 3×12",
+      "Flexiones en rodillas 3×8",
+      "Remo con goma 3×12",
+      "Plancha 3×20”"
+    ]
+  },
+  phase2: { // Semanas 3–4
+    walk: 40,
+    intervals: "2’ rápido + 3’ cómodo (repite)",
+    strength: [
+      "Sentadilla con mancuerna 3×15",
+      "Fondos en sofá 3×10",
+      "Curl bíceps con goma 3×12",
+      "Plancha 3×30”"
+    ]
+  },
+  phase3: { // Semanas 5–6
+    walk: 45,
+    alt: "Andar rápido o partido de pádel",
+    strength: [
+      "Zancadas con mancuernas 3×12 c/pierna",
+      "Flexiones completas 3×10",
+      "Remo con goma tensa 3×15",
+      "Plancha con elevación de pierna 3×30”"
+    ]
+  }
+};
+
+/* Estado */
+function loadState(){ try{ return JSON.parse(localStorage.getItem(KEY)) || {}; }catch{ return {}; } }
+function saveState(st){ localStorage.setItem(KEY, JSON.stringify(st)); }
+function personState(st, person){
+  if(!st[person]) st[person]={ recipes:{}, checks:{}, exercises:[], diaries:{}, weights:[], menuMode:"fixed", planStart:null, doneRoutines:{} };
+  return st[person];
+}
+
+/* Fechas */
+function todayStr(){ const d = new Date(); d.setHours(0,0,0,0); return d.toISOString().slice(0,10); }
+function toISO(d){ const dd=new Date(d); dd.setHours(0,0,0,0); return dd.toISOString().slice(0,10); }
+function fromISO(s){ const d=new Date(s+"T00:00:00"); d.setHours(0,0,0,0); return d; }
+function weekRange(baseDateISO){
+  const d = fromISO(baseDateISO);
+  const dow = (d.getDay()+6)%7; // 0=Lunes
+  const start = new Date(d); start.setDate(d.getDate()-dow);
+  const days = [];
+  for(let i=0;i<7;i++){ const t=new Date(start); t.setDate(start.getDate()+i); days.push(toISO(t)); }
+  return days;
+}
+function weekdayIndex(iso){ return (fromISO(iso).getDay()+6)%7; } // 0=L
+
+/* --------- Alergias: sustituciones para Ainhoa --------- */
+function allergyAdjust(items, person){
+  if(person!=="Ainhoa") return {items, note:null};
+  let note = [];
+  // Crear copia profunda de items
+  const out = items.map(it=> ({...it}));
+  out.forEach(it=>{
+    const name = it.food.toLowerCase();
+    if(name.includes("nuez") || name.includes("nueces")){
+      it.food = "Almendras/avellanas (sin nueces)";
+      note.push("Sustituido nueces → almendras/avellanas.");
+    }
+    if(name.includes("kiwi")){
+      it.food = "Fruta alternativa (manzana/pera/plátano)";
+      note.push("Sustituido kiwi → fruta alternativa.");
+    }
+    if(name.includes("melón") || name.includes("melon")){
+      it.food = "Fruta alternativa (sandía/pera/manzana)";
+      note.push("Evitar melón si da reacción.");
+    }
+  });
+  return {items: out, note: note.length? note.join(" ") : null};
+}
+
+/* =====================================================
+   UI INICIAL
+===================================================== */
+const personSelect = document.getElementById("personSelect");
+const datePick = document.getElementById("datePick");
+const who1 = document.getElementById("who1");
+const adherencePill = document.getElementById("adherencePill");
+const kcalPill = document.getElementById("kcalPill");
+const lastWeightPill = document.getElementById("lastWeightPill");
+const liveTip = document.getElementById("liveTip");
+const allergyBox = document.getElementById("allergyBox");
+const menuModeBadge = document.getElementById("menuModeBadge");
+
+datePick.value = todayStr();
+personSelect.value = localStorage.getItem("nutriApp_person") || "Daniel";
+who1.textContent = personSelect.value;
+
+/* TABS */
+const tabs=document.querySelectorAll("#tabs .tab");
+const sections={
+  menu: document.getElementById("tab-menu"),
+  calendar: document.getElementById("tab-calendar"),
+  exercise: document.getElementById("tab-exercise"),
+  diary: document.getElementById("tab-diary"),
+  weight: document.getElementById("tab-weight"),
+  motivation: document.getElementById("tab-motivation")
+};
+tabs.forEach(b=>{
+  b.addEventListener("click", ()=>{
+    tabs.forEach(x=>x.classList.remove("active"));
+    b.classList.add("active");
+    const t=b.dataset.tab;
+    for(const k in sections){ sections[k].style.display = (k===t?"block":"none"); }
+    if(t==="calendar"){ renderCalendar(); drawAdherenceChart(); }
+    if(t==="exercise"){ refreshExercise(); drawKcalChart(); drawRoutineChart(); }
+    if(t==="weight"){ refreshWeight(); drawWeightChart(); }
+    if(t==="diary"){ renderDiaryPreview(); }
+  });
+});
+
+/* =====================================================
+   MENÚ (RECETAS) + PLAN SEMANAL
+===================================================== */
+const menuCards = document.getElementById("menuCards");
+const randomizeAllBtn = document.getElementById("randomizeAll");
+const applyWeeklyPlanBtn = document.getElementById("applyWeeklyPlan");
+const togglePlanModeBtn = document.getElementById("togglePlanMode");
+
+function ensureRecipeForDate(st, person, iso){
+  const p=personState(st,person);
+  if(!p.recipes[iso]) p.recipes[iso]={};
+  const mode = p.menuMode || "fixed";
+  const wIdx = weekdayIndex(iso);
+  for(const m of MEALS){
+    if(typeof p.recipes[iso][m] !== "number") {
+      if(mode==="fixed"){
+        p.recipes[iso][m] = (WEEKLY_MENU[m] && WEEKLY_MENU[m][wIdx] !== undefined)
+          ? WEEKLY_MENU[m][wIdx] : 0;
+      } else {
+        p.recipes[iso][m] = Math.floor(Math.random()*(RECIPES[m].length));
+      }
+    }
+  }
+}
+
+function buildMealCard(meal, person, iso){
+  const st=loadState(); ensureRecipeForDate(st,person,iso);
+  const idx = personState(st,person).recipes[iso][meal];
+  const r = RECIPES[meal][idx];
+  const adj = allergyAdjust(r.items, person);
+  const itemsHTML = formatItems(adj.items, person);
+  const baby = r.baby ? `<div class="footer-note"><b>Versión bebé:</b> ${r.baby}</div>` : "";
+  const tips = r.tips ? `<div class="footer-note">Tip: ${r.tips}</div>` : "";
+  const allergyNote = adj.note ? `<div class="footer-note"><b>Alergias:</b> ${adj.note}</div>` : "";
+  return `
+    <div class="card">
+      <div class="meal-title chip">${meal.toUpperCase()}</div>
+      <div><b>${r.name}</b></div>
+      <ul class="items">${itemsHTML}</ul>
+      <div class="row">
+        <button class="btn secondary" data-act="change" data-meal="${meal}">Cambiar</button>
+        <button class="btn ghost" data-act="done" data-meal="${meal}">Marcar hecho hoy</button>
+      </div>
+      ${tips}${allergyNote}${baby}
+    </div>
+  `;
+}
+
+function renderMenu(){
+  const person=personSelect.value; const iso=datePick.value;
+  const st=loadState(); const p=personState(st,person);
+  ensureRecipeForDate(st,person,iso); saveState(st);
+  who1.textContent = person;
+  menuModeBadge.textContent = "Modo: " + (p.menuMode==="fixed" ? "Plan semanal" : "Aleatorio");
+  menuCards.innerHTML = MEALS.map(m=>buildMealCard(m,person,iso)).join("");
+
+  // Aviso alergias visible solo si persona Ainhoa
+  if(person==="Ainhoa"){
+    allergyBox.style.display="block";
+    allergyBox.innerHTML = "Alergias activas: <b>kiwi</b>, <b>nueces</b>, <b>melón (parcial)</b>. Se proponen sustituciones automáticas cuando aparecen.";
+  }else{
+    allergyBox.style.display="none";
+  }
+
+  menuCards.querySelectorAll("button").forEach(btn=>{
+    const act=btn.dataset.act; const meal=btn.dataset.meal;
+    btn.addEventListener("click", ()=>{
+      if(act==="change"){
+        const st=loadState(); const p=personState(st,person);
+        let newIdx; const len=RECIPES[meal].length; const cur=p.recipes[iso][meal];
+        let tries=0;
+        do{ newIdx = Math.floor(Math.random()*len); tries++; } while(len>1 && newIdx===cur && tries<10);
+        p.recipes[iso][meal]=newIdx; saveState(st); renderMenu();
+      }else if(act==="done"){
+        setCheck(person, iso, meal, true);
+        showMotivation();
+        updateHeaderKPIs();
+      }
+    });
+  });
+}
+
+randomizeAllBtn.addEventListener("click", ()=>{
+  const st=loadState(); const p=personState(st, personSelect.value);
+  const iso=datePick.value;
+  p.menuMode="random"; saveState(st);
+  applyWeeklyPlanBtn.textContent="Aplicar plan semanal";
+  menuModeBadge.textContent="Modo: Aleatorio";
+  p.recipes[iso]={};
+  saveState(st);
+  renderMenu();
+});
+
+applyWeeklyPlanBtn.addEventListener("click", ()=>{
+  applyWeeklyPlan(datePick.value);
+  renderMenu();
+});
+
+togglePlanModeBtn.addEventListener("click", ()=>{
+  const st=loadState(); const p=personState(st, personSelect.value);
+  p.menuMode = (p.menuMode==="fixed"?"random":"fixed"); saveState(st);
+  menuModeBadge.textContent = "Modo: " + (p.menuMode==="fixed" ? "Plan semanal" : "Aleatorio");
+  // Reset del día para re-asignar por modo
+  const iso=datePick.value; p.recipes[iso]={}; saveState(st);
+  renderMenu();
+});
+
+function applyWeeklyPlan(baseIso){
+  const st=loadState(); const person=personSelect.value; const p=personState(st,person);
+  p.menuMode="fixed"; saveState(st);
+  const days=weekRange(baseIso);
+  days.forEach(d=>{
+    p.recipes[d]={};
+    MEALS.forEach(m=>{
+      const w=weekdayIndex(d);
+      p.recipes[d][m] = WEEKLY_MENU[m][w] ?? 0;
+    });
+  });
+  saveState(st);
+}
+
+/* Helpers receta */
+function fmtQty(qty, unit){
+  if(unit==="u") return `${Math.max(1, Math.round(qty))} ${qty>=1.5?"uds":"ud"}`;
+  if(unit==="ml") return `${Math.round(qty)} ml`;
+  return `${Math.round(qty)} g`;
+}
+function formatItems(items, person){
+  const s = SCALE[person] || 1.0;
+  return items.map(it=>{
+    const scaled = it.unit==="u" ? Math.max(1, Math.round(it.qty*s)) : it.qty*s;
+    const show = (it.unit==="u") ? scaled : (scaled< it.qty*0.6 ? it.qty*0.6 : scaled);
+    return `<li>${it.food}: <b>${fmtQty(show, it.unit)}</b></li>`;
+  }).join("");
+}
+
+/* =====================================================
+   CALENDARIO
+===================================================== */
+const calendarWrap = document.getElementById("calendarWrap");
+const prevWeekBtn = document.getElementById("prevWeek");
+const nextWeekBtn = document.getElementById("nextWeek");
+
+function setCheck(person, dateISO, meal, val){
+  const st=loadState(); const p=personState(st,person);
+  if(!p.checks[dateISO]) p.checks[dateISO]={};
+  p.checks[dateISO][meal]=!!val; saveState(st);
+}
+function getCheck(person, dateISO, meal){
+  const st=loadState(); const p=personState(st,person);
+  return !!(p.checks[dateISO] && p.checks[dateISO][meal]);
+}
+function renderCalendar(){
+  const person=personSelect.value;
+  const days = weekRange(datePick.value);
+  let html = `<table class="calendar"><thead><tr><th>Comida</th>${days.map(d=>{
+    const dd = fromISO(d);
+    return `<th>${dd.toLocaleDateString('es-ES',{weekday:'short', day:'2-digit', month:'2-digit'})}</th>`;
+  }).join("")}</tr></thead><tbody>`;
+  for(const m of MEALS){
+    html += `<tr class="rowcard"><td class="mealcol">${m.toUpperCase()}</td>${days.map(d=>{
+      const checked=getCheck(person,d,m)?"checked":"";
+      return `<td><input type="checkbox" class="check" data-date="${d}" data-meal="${m}" ${checked}></td>`;
+    }).join("")}</tr>`;
+  }
+  html += `</tbody></table>`;
+  calendarWrap.innerHTML = html;
+
+  calendarWrap.querySelectorAll("input.check").forEach(ch=>{
+    ch.addEventListener("change", e=>{
+      const d=e.target.dataset.date, m=e.target.dataset.meal;
+      setCheck(person,d,m, e.target.checked);
+      updateHeaderKPIs(); drawAdherenceChart();
+      if(isDayComplete(person,d)){ showMotivation(); }
+    });
+  });
+}
+function isDayComplete(person,dateISO){ return MEALS.every(m=>getCheck(person,dateISO,m)); }
+
+prevWeekBtn.addEventListener("click", ()=>{
+  const base = fromISO(datePick.value);
+  base.setDate(base.getDate()-7);
+  datePick.value = toISO(base); renderCalendar(); drawAdherenceChart(); updateHeaderKPIs();
+});
+nextWeekBtn.addEventListener("click", ()=>{
+  const base = fromISO(datePick.value);
+  base.setDate(base.getDate()+7);
+  datePick.value = toISO(base); renderCalendar(); drawAdherenceChart(); updateHeaderKPIs();
+});
+
+/* Adherencia Chart */
+let adherChart;
+function drawAdherenceChart(){
+  const ctx=document.getElementById("adherenceChart");
+  const person=personSelect.value;
+  const days=weekRange(datePick.value);
+  const data = days.map(d=>{
+    let c=0; for(const m of MEALS){ if(getCheck(person,d,m)) c++; }
+    return (c/MEALS.length)*100;
+  });
+  if(adherChart) adherChart.destroy();
+  adherChart=new Chart(ctx,{
+    type:'bar',
+    data:{labels:days.map(d=>fromISO(d).toLocaleDateString('es-ES',{weekday:'short'})), datasets:[{label:'% cumplido', data}]},
+    options:{responsive:true,plugins:{legend:{display:false}},scales:{y:{beginAtZero:true,max:100}}}
+  });
+}
+
+/* =====================================================
+   EJERCICIO: PLAN 6 SEMANAS + REGISTRO LIBRE
+===================================================== */
+const planStartDate = document.getElementById("planStartDate");
+const savePlanStartBtn = document.getElementById("savePlanStart");
+const todayRoutineBtn = document.getElementById("todayRoutine");
+const routineBox = document.getElementById("routineBox");
+const markRoutineBtn = document.getElementById("markRoutineDone");
+const unmarkRoutineBtn = document.getElementById("unmarkRoutineDone");
+
+const exDate=document.getElementById("exDate");
+const exType=document.getElementById("exType");
+const exMins=document.getElementById("exMins");
+const exKcal=document.getElementById("exKcal");
+
+function getPhaseByWeek(week){
+  if(week<=2) return "phase1";
+  if(week<=4) return "phase2";
+  return "phase3";
+}
+function getWeekNumberFromStart(startISO, dateISO){
+  const s=fromISO(startISO); const d=fromISO(dateISO);
+  const diff = Math.floor((d - s)/(1000*60*60*24));
+  return Math.floor(diff/7)+1;
+}
+function renderTodayRoutine(){
+  const st=loadState(); const p=personState(st, personSelect.value);
+  if(!p.planStart){ routineBox.innerHTML="Define un <b>inicio del plan</b> para ver tu rutina de hoy."; return; }
+  const wk = getWeekNumberFromStart(p.planStart, datePick.value);
+  if(wk<1 || wk>6){
+    routineBox.innerHTML = `Estás fuera del rango de 6 semanas (semana calculada: ${wk}). Puedes re-definir el inicio.`;
+    return;
+  }
+  const phase = getPhaseByWeek(wk);
+  const dayIndex = weekdayIndex(datePick.value); // 0=Lunes..6=Domingo
+  // Propuesta: 5 días entreno (L a V), 2 días descanso activo (S-D)
+  const isRest = (dayIndex>=5); // sábado/domingo
+  let html="";
+  if(isRest){
+    html = `<b>Semana ${wk} — Descanso activo:</b> paseo familiar 30–45’. Estiramientos suaves.`;
+  }else{
+    const R = ROUTINES[phase];
+    const walk = R.walk;
+    const walkText = (phase==="phase2" && R.intervals) ? `${walk}’ con ${R.intervals}` :
+                     (phase==="phase3" && R.alt) ? `${R.alt} (${walk}’ si andas)` : `${walk}’ a ritmo cómodo`;
+    html = `<b>Semana ${wk} (Fase ${phase==="phase1"?"Adaptación":phase==="phase2"?"Progreso":"Intensidad"})</b><br>
+            <ul class="items">
+              <li>Cardio: ${walkText}</li>
+              ${R.strength.map(s=>`<li>${s}</li>`).join("")}
+            </ul>`;
+  }
+  const done = isRoutineDone(datePick.value);
+  routineBox.innerHTML = html + `<div class="footer-note">${done?"✅ Rutina marcada como completada":"⏳ Rutina pendiente"}</div>`;
+}
+function isRoutineDone(dateISO){
+  const st=loadState(); const p=personState(st,personSelect.value);
+  return !!(p.doneRoutines && p.doneRoutines[dateISO]);
+}
+function setRoutineDone(dateISO, val){
+  const st=loadState(); const p=personState(st,personSelect.value);
+  if(!p.doneRoutines) p.doneRoutines={};
+  p.doneRoutines[dateISO]=!!val; saveState(st);
+}
+
+savePlanStartBtn.addEventListener("click", ()=>{
+  const st=loadState(); const p=personState(st, personSelect.value);
+  if(!planStartDate.value){ alert("Selecciona una fecha de inicio para el plan."); return; }
+  p.planStart = planStartDate.value; saveState(st);
+  renderTodayRoutine(); drawRoutineChart();
+});
+todayRoutineBtn.addEventListener("click", ()=>{
+  renderTodayRoutine();
+});
+markRoutineBtn.addEventListener("click", ()=>{
+  setRoutineDone(datePick.value, true); renderTodayRoutine(); drawRoutineChart();
+  showMotivation();
+});
+unmarkRoutineBtn.addEventListener("click", ()=>{
+  setRoutineDone(datePick.value, false); renderTodayRoutine(); drawRoutineChart();
+});
+
+/* Registro libre de ejercicio */
+document.getElementById("addEx").addEventListener("click", ()=>{
+  const person=personSelect.value;
+  const st=loadState(); const p=personState(st,person);
+  const rec={ date: exDate.value||todayStr(), type: exType.value, mins: Number(exMins.value||0), kcal: Number(exKcal.value||0) };
+  p.exercises.push(rec); saveState(st); exMins.value=""; exKcal.value="";
+  refreshExercise(); drawKcalChart(); updateHeaderKPIs();
+});
+document.getElementById("clrEx").addEventListener("click", ()=>{
+  const person=personSelect.value; const st=loadState(); const p=personState(st,person);
+  const week=weekRange(datePick.value);
+  p.exercises = p.exercises.filter(e=> !week.includes(e.date));
+  saveState(st); refreshExercise(); drawKcalChart(); updateHeaderKPIs();
+});
+function refreshExercise(){ exDate.value = datePick.value; }
+
+/* Gráfica Kcal */
+let kcalChart;
+function drawKcalChart(){
+  const ctx=document.getElementById("kcalChart");
+  const person=personSelect.value; const st=loadState(); const p=personState(st,person);
+  const days=weekRange(datePick.value);
+  const sums = days.map(d=> p.exercises.filter(e=>e.date===d).reduce((a,b)=>a+(b.kcal||0),0));
+  if(kcalChart) kcalChart.destroy();
+  kcalChart=new Chart(ctx,{
+    type:'line',
+    data:{labels:days.map(d=>fromISO(d).toLocaleDateString('es-ES',{weekday:'short'})), datasets:[{label:'Kcal', data:sums, tension:.3}]},
+    options:{plugins:{legend:{display:false}},scales:{y:{beginAtZero:true}}}
+  });
+}
+
+/* Gráfica de progreso de rutinas (semanal: nº días completados) */
+let routineChart;
+function drawRoutineChart(){
+  const ctx=document.getElementById("routineChart");
+  const person=personSelect.value; const st=loadState(); const p=personState(st,person);
+  const base = p.planStart || todayStr();
+  // 6 barras (semanas 1..6)
+  const labels = ["S1","S2","S3","S4","S5","S6"];
+  const data = [1,2,3,4,5,6].map(w=> countCompletedInWeek(base, w));
+  if(routineChart) routineChart.destroy();
+  routineChart=new Chart(ctx,{
+    type:'bar',
+    data:{labels, datasets:[{label:'Días completados', data}]},
+    options:{plugins:{legend:{display:false}},scales:{y:{beginAtZero:true, suggestedMax:5}}}
+  });
+}
+function countCompletedInWeek(startISO, weekNum){
+  // Semana N: días [start + 7*(N-1) ... +6]
+  const s=fromISO(startISO);
+  const start = new Date(s); start.setDate(s.getDate() + 7*(weekNum-1));
+  const days=[]; for(let i=0;i<7;i++){ const t=new Date(start); t.setDate(start.getDate()+i); days.push(toISO(t)); }
+  const st=loadState(); const p=personState(st,personSelect.value);
+  return days.filter(d=> p.doneRoutines && p.doneRoutines[d]).length;
+}
+
+/* =====================================================
+   DIARIO
+===================================================== */
+const diaryText=document.getElementById("diaryText");
+document.getElementById("saveDiary").addEventListener("click", ()=>{
+  const person=personSelect.value; const iso=datePick.value;
+  const st=loadState(); const p=personState(st,person);
+  p.diaries[iso]=diaryText.value; saveState(st); renderDiaryPreview();
+});
+document.getElementById("clearDiary").addEventListener("click", ()=>{
+  diaryText.value=""; const person=personSelect.value; const iso=datePick.value;
+  const st=loadState(); const p=personState(st,person);
+  delete p.diaries[iso]; saveState(st); renderDiaryPreview();
+});
+function renderDiaryPreview(){
+  const person=personSelect.value; const st=loadState(); const p=personState(st,person);
+  const days=weekRange(datePick.value);
+  const box=document.getElementById("diaryPreview");
+  const lines = days.map(d=>{
+    const t=p.diaries[d]||"(sin entrada)";
+    const dd=fromISO(d).toLocaleDateString('es-ES',{weekday:'long', day:'2-digit', month:'2-digit'});
+    return `<b>${dd}:</b> ${escapeHtml(t)}`;
+  }).join("<br>");
+  box.innerHTML = lines;
+  diaryText.value = p.diaries[datePick.value]||"";
+}
+function escapeHtml(s){ return s.replace(/[&<>"']/g, m=>({ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#039;" }[m])); }
+
+document.getElementById("exportWeekDoc").addEventListener("click", ()=>{
+  const person=personSelect.value; const st=loadState(); const p=personState(st,person);
+  const days=weekRange(datePick.value);
+  let html="<html><head><meta charset='utf-8'><title>Diario semana</title></head><body>";
+  html += `<h1>Diario semanal — ${person}</h1>`;
+  days.forEach(d=>{
+    const dd=fromISO(d).toLocaleDateString('es-ES',{weekday:'long', day:'2-digit', month:'2-digit'});
+    html += `<h3>${dd}</h3><p>${(p.diaries[d]||"")}</p>`;
+  });
+  html += "<script>
+if ('serviceWorker' in navigator) {
+  window.addEventListener('load', ()=>{
+    navigator.serviceWorker.register('./sw.js').catch(e=>console.warn('SW fail', e));
+  });
+}
+</script>
+</body></html>";
+  const blob = new Blob(['\ufeff', html], {type:'application/msword'});
+  const a=document.createElement("a");
+  a.href=URL.createObjectURL(blob);
+  a.download=`diario_${person}_${days[0]}_a_${days[6]}.doc`;
+  a.click();
+  URL.revokeObjectURL(a.href);
+});
+
+/* =====================================================
+   PESO
+===================================================== */
+const wDate=document.getElementById("wDate");
+const wKg=document.getElementById("wKg");
+document.getElementById("addWeight").addEventListener("click", ()=>{
+  const person=personSelect.value; const st=loadState(); const p=personState(st,person);
+  if(!wDate.value || !wKg.value) return;
+  p.weights.push({date:wDate.value, kg:Number(wKg.value)});
+  p.weights.sort((a,b)=> a.date.localeCompare(b.date));
+  saveState(st); wKg.value=""; refreshWeight(); drawWeightChart(); updateHeaderKPIs();
+});
+document.getElementById("clrWeight").addEventListener("click", ()=>{
+  const person=personSelect.value; const st=loadState(); const p=personState(st,person);
+  p.weights=[]; saveState(st); refreshWeight(); drawWeightChart(); updateHeaderKPIs();
+});
+function refreshWeight(){ wDate.value = datePick.value; }
+
+let wChart;
+function drawWeightChart(){
+  const ctx=document.getElementById("weightChart");
+  const person=personSelect.value; const st=loadState(); const p=personState(st,person);
+  if(wChart) wChart.destroy();
+  const labels=(p.weights||[]).map(x=> new Date(x.date).toLocaleDateString('es-ES'));
+  const data=(p.weights||[]).map(x=> x.kg);
+  wChart = new Chart(ctx,{ type:'line', data:{labels, datasets:[{label:'kg', data, tension:.3}]},
+    options:{plugins:{legend:{display:false}},scales:{y:{beginAtZero:false}}}
+  });
+}
+
+/* =====================================================
+   MOTIVACIÓN + KPIs CABECERA + EVENTOS
+===================================================== */
+const motBox=document.getElementById("motBox");
+document.getElementById("btnMot").addEventListener("click", showMotivation);
+function showMotivation(){
+  const t=TIPS[Math.floor(Math.random()*TIPS.length)];
+  motBox.textContent = "“"+t+"”";
+  liveTip.textContent = "Hoy: “"+t+"”";
+}
+function updateHeaderKPIs(){
+  const person=personSelect.value; const st=loadState(); const p=personState(st,person);
+  const days=weekRange(datePick.value);
+  // adherencia
+  let total=0, done=0;
+  days.forEach(d=>{
+    total += MEALS.length;
+    MEALS.forEach(m=>{ if(getCheck(person,d,m)) done++; });
+  });
+  const perc = total? Math.round((done/total)*100) : 0;
+  adherencePill.textContent = perc+"%";
+  // kcal
+  const kcal = (p.exercises||[]).filter(e=>days.includes(e.date)).reduce((a,b)=>a+(b.kcal||0),0);
+  kcalPill.textContent = kcal;
+  // peso último
+  const last = (p.weights||[]).slice(-1)[0];
+  lastWeightPill.textContent = last? (last.kg.toFixed(1)+" kg ("+ new Date(last.date).toLocaleDateString('es-ES') +")") : "—";
+}
+
+document.getElementById("btnToday").addEventListener("click", ()=>{ datePick.value=todayStr(); renderMenu(); updateHeaderKPIs(); });
+document.getElementById("btnThisWeek").addEventListener("click", ()=>{ datePick.value=todayStr(); renderCalendar(); drawAdherenceChart(); updateHeaderKPIs(); });
+
+personSelect.addEventListener("change", ()=>{
+  localStorage.setItem("nutriApp_person", personSelect.value);
+  who1.textContent = personSelect.value;
+  renderMenu(); updateHeaderKPIs();
+  drawAdherenceChart(); drawKcalChart(); drawRoutineChart(); drawWeightChart(); renderDiaryPreview();
+});
+datePick.addEventListener("change", ()=>{
+  renderMenu(); updateHeaderKPIs();
+  renderCalendar(); drawAdherenceChart();
+  refreshExercise(); drawKcalChart(); drawRoutineChart();
+  refreshWeight(); drawWeightChart();
+  renderDiaryPreview();
+});
+
+/* RENDER INICIAL */
+(function init(){
+  const st=loadState(); const p=personState(st, personSelect.value);
+  if(!p.planStart){ p.planStart = todayStr(); saveState(st); }
+  planStartDate.value = p.planStart;
+  renderMenu(); renderCalendar(); drawAdherenceChart();
+  refreshExercise(); drawKcalChart(); drawRoutineChart();
+  refreshWeight(); drawWeightChart();
+  renderDiaryPreview();
+  updateHeaderKPIs();
+})();
+</script>
+</body>
+</html>
